@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Mappls API Key Test</title>
+        <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a2e;
+            color: white;
+        }
+        #map {
+            width: 100%;
+            height: 500px;
+            margin-top: 20px;
+            border: 2px solid #8b5cf6;
+            border-radius: 10px;
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .loading { background: #fbbf24; color: #000; }
+        .success { background: #10b981; color: #fff; }
+        .error { background: #ef4444; color: #fff; }
+        .info { background: #3b82f6; color: #fff; }
+    </style>
+    </head>
+    <body>
+        <h1>🗺️ Mappls API Key Test</h1>
+        <div id="status" class="status loading">⏳ Testing API Key...</div>
+        <div id="details"></div>
+        <div id="map"></div>
+
+        <script>
+        const API_KEY = 'blverixhchglcrjspwlknzvliqjcwtedppjx';
+        const statusDiv = document.getElementById('status');
+        const detailsDiv = document.getElementById('details');
+
+        function updateStatus(message, type) {
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+        }
+
+        function addDetail(message) {
+            const p = document.createElement('p');
+            p.className = 'info';
+            p.textContent = message;
+            detailsDiv.appendChild(p);
+        }
+
+        // Test 1: Load Mappls SDK
+        addDetail('📥 Loading Mappls SDK...');
+        
+        window.initMapTest = function() {
+            addDetail('✅ Mappls SDK loaded successfully');
+            
+            try {
+                if (!window.mappls) {
+                    throw new Error('Mappls object not available');
+                }
+                
+                addDetail('✅ Mappls object found');
+                
+                // Test 2: Initialize Map
+                addDetail('🗺️ Initializing map...');
+                
+                const map = new window.mappls.Map('map', {
+                    center: [28.7041, 77.1025], // Delhi
+                    zoom: 12
+                });
+                
+                addDetail('✅ Map initialized successfully');
+                
+                // Test 3: Add Marker
+                map.on('load', function() {
+                    addDetail('✅ Map loaded completely');
+                    
+                    new window.mappls.Marker({
+                        map: map,
+                        position: [28.7041, 77.1025],
+                        fitbounds: true
+                    });
+                    
+                    addDetail('✅ Marker added successfully');
+                    updateStatus('🎉 API Key is WORKING! Map loaded successfully!', 'success');
+                });
+                
+            } catch (error) {
+                addDetail('❌ Error: ' + error.message);
+                updateStatus('❌ API Key Test Failed: ' + error.message, 'error');
+            }
+        };
+
+        // Load the script
+        const script = document.createElement('script');
+        script.src = `https://sdk.mappls.com/map/sdk/web?v=3.0&access_token=${API_KEY}&callback=initMapTest`;
+        script.async = true;
+        script.defer = true;
+        
+        script.onerror = function() {
+            addDetail('❌ Failed to load Mappls SDK');
+            updateStatus('❌ API Key is INVALID or Network Error', 'error');
+            detailsDiv.innerHTML += `
+                <div class="error">
+                    <h3>Possible Issues:</h3>
+                    <ul>
+                        <li>API key is incorrect</li>
+                        <li>Domain not whitelisted in Mappls console</li>
+                        <li>Network connection issue</li>
+                        <li>API key quota exceeded</li>
+                    </ul>
+                    <p><strong>Your API Key:</strong> ${API_KEY}</p>
+                    <p><strong>Current Domain:</strong> ${window.location.hostname}:${window.location.port}</p>
+                </div>
+            `;
+        };
+        
+        document.head.appendChild(script);
+        
+        // Timeout after 10 seconds
+        setTimeout(() => {
+            if (!window.mappls) {
+                updateStatus('⏰ Test Timeout - API key might be invalid', 'error');
+            }
+        }, 10000);
+    </script>
+    </body>
+</html>
